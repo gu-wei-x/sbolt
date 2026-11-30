@@ -110,28 +110,9 @@ Rust and the linker may already share identical literals.
 
 ### Measuring rendering cost
 
-Run from the [core workspace](../../rust/core):
-
-```shell
-# Rendering time
-cargo bench -p lib_benchmark --bench template_benches
-
-# Heap allocations for the large data table
-cargo bench -p lib_benchmark --bench memory_benches
-```
-
-Both compare resolving once with looking up the template on every render.
-Setup is excluded.
-
-For the quick execution check used by [CI](../../.github/workflows/ci.yml):
-
-```shell
-cargo bench -p lib_benchmark --bench memory_benches --bench template_benches -- --test
-```
-
-`--test` skips Criterion timing statistics; allocation measurements still run.
-Neither target enforces performance thresholds. See [benchmarks](./benchmark.md)
-for workloads, metrics, and limitations.
+See [benchmarks](./benchmark.md) for rendering-time and heap-allocation commands,
+workloads, and CI smoke checks. Benchmark setup is excluded from measurements,
+and neither target enforces performance thresholds.
 
 ### Implemented behavior
 

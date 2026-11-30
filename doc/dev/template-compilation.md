@@ -181,8 +181,9 @@ Custom views use their own declarations and the context explicitly passed to
 `@view`, not the caller's model.
 
 The model is shared immutably during a render. Each render still requires an
-exclusive mutable context for sections/layouts. The context store and its
-synchronization are unchanged; concurrent renders use separate contexts.
+exclusive mutable context for sections/layouts. `DefaultViewContext` stores data
+in a `HashMap<String, Box<dyn Any + Send + Sync>>` without internal locking;
+concurrent renders use separate contexts.
 
 ## Kind-aware rendering
 
@@ -231,18 +232,10 @@ See [output safety](../guides/user/syntax.md#output-safety) for usage and limita
 
 ## Web integration
 
-Each web example owns a local `ResponseFormat` wrapper around `Option<Kind>` and implements its
-framework's request guard/extractor traits for that wrapper. This satisfies the
-orphan rules while keeping framework dependencies out of sbolt.
-These implementations share the always-exported `sbolt::resolve_kind` and resolve
-`Accept` before invoking the handler. Missing headers select HTML. Invalid or
-unsupported preferences are stored as `None`; unexpected errors remain HTTP 500.
-Quality weights are validated even on unsupported media types.
-The examples receive `format: ResponseFormat` and pass `format.into()` to `render`
-without parsing again or applying a caller-side fallback. Their responders
-infer response content types from the kind returned by the renderer, avoiding
-a separate caller-side default for the response metadata. The example responders
-add `Vary: Accept` by default, including on rendering errors; welcome handlers
-only need `result.into()`. This policy remains outside the renderer.
-Their responders set the matching content type and keep rendering failures at
-HTTP 500. The engine has no web-framework dependencies, even with all features enabled.
+The engine has no web-framework dependencies. The [Roster examples](../guides/examples/roster/README.md)
+adapt rendered HTML to Actix Web, Axum, and Rocket responses; they do not
+negotiate representations.
+
+Applications that need content negotiation can use `sbolt::resolve_kind` before
+rendering. Header parsing, HTTP status mapping, `Content-Type`, and `Vary: Accept`
+remain application responsibilities. See [HTTP content negotiation](../guides/user/get_started.md#http-content-negotiation).
