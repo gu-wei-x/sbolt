@@ -1,4 +1,4 @@
-use crate::types::DataStore;
+use std::any::Any;
 use std::collections::HashMap;
 
 pub trait Context {
@@ -29,7 +29,7 @@ pub trait Context {
 }
 
 pub struct DefaultViewContext {
-    pub(crate) state: DataStore<Box<dyn Send + Sync>>,
+    pub(crate) data: HashMap<String, Box<dyn Any + Send + Sync>>,
     sections: HashMap<String, Vec<String>>,
     capacity_hint: usize,
 }
@@ -37,8 +37,8 @@ pub struct DefaultViewContext {
 impl DefaultViewContext {
     pub fn new() -> Self {
         Self {
-            state: DataStore::<Box<dyn Send + Sync>>::new(),
-            sections: HashMap::<String, Vec<String>>::new(),
+            data: HashMap::new(),
+            sections: HashMap::new(),
             capacity_hint: 0,
         }
     }
@@ -61,14 +61,17 @@ impl Context for DefaultViewContext {
         F: FnOnce() -> T,
         T: Send + Sync + 'static,
     {
-        self.state.set(key, f());
+        // Keep the first value and skip the initializer for existing keys.
+        self.data
+            .entry(key.to_owned())
+            .or_insert_with(|| Box::new(f()));
     }
 
     fn get_data<T>(&self, key: &str) -> Option<&T>
     where
         T: Send + Sync + 'static,
     {
-        self.state.get(key)
+        self.data.get(key)?.downcast_ref::<T>()
     }
 
     fn add_section(&mut self, name: &str, content: String) -> &mut Self {

@@ -1,8 +1,7 @@
 # Get started
 
-This guide first builds a standalone application, then explains the shared-crate
-approach used by the repository examples. Use a current Rust toolchain that
-supports the 2024 edition.
+Build a standalone application with compiled templates. Use a current Rust
+toolchain that supports the 2024 edition.
 
 ## 1. Add the dependency
 
@@ -154,7 +153,8 @@ type. A string literal stored directly is an `&'static str`, not a `String`.
 
 All context values must be `Send + Sync + 'static`. Use `sbolt::context!()` for an
 empty context. In `DefaultViewContext`, data keys are write-once: setting an
-existing key keeps the original value. Prefer fresh contexts for new inputs.
+existing key keeps the original value without calling the initializer.
+Prefer fresh contexts for new inputs.
 
 ## Rendering API
 
@@ -226,79 +226,16 @@ significant. Protected content, dynamic JSON, and unknown insertion contexts
 are preserved. Fully static JSON is validated when optimization is enabled;
 dynamic JSON is not validated. See [optimization details](../../dev/optimization.md).
 
-## Shared views and repository examples
+## Repository examples
 
-The [example_views crate](../../../rust/examples/cli/shared) combines:
+- [CLI examples](../examples/cli/README.md): shared template crates and
+  application-local compilation.
+- [Roster](../examples/roster/README.md): Actix Web, Axum, and Rocket applications
+  sharing SQLite data access, assets, and compiled views.
 
-```text
-cli/shared/
-|-- Cargo.toml
-|-- build.rs
-|-- src/
-|   |-- lib.rs
-|   `-- models.rs
-`-- views/
-    |-- default.rshtml
-    |-- welcome.rshtml
-    |-- welcome.rsjson
-    |-- welcome.rstxt
-    `-- sub/index.rshtml
-```
+Each guide includes setup, run, and test instructions.
 
-The [basic CLI](../../../rust/examples/cli/basic) depends on this crate
-and calls `example_views::render`. It does not need its own template build
-script or `include_views!()` call. Models are exposed through
-`example_views::models`; no `#[path]` module declarations are needed.
-
-The shared crate's [library root](../../../rust/examples/cli/shared/src/lib.rs)
-aliases itself as `example_views` so its template model paths work both inside
-that crate and in the standalone example. Its public wrapper is needed because
-the generated renderer is `pub(crate)` and cannot be publicly re-exported.
-The generated module also provides `resolve`, but the example crate's public
-wrapper currently exposes only named `render`.
-
-The [standalone CLI](../../../rust/examples/cli/standalone) instead compiles those
-same template files with its own build script and uses `sbolt::include_views!()`.
-It imports model types from `example_views` but renders through
-`cli_standalone_views`. Its dependency on the combined crate still builds the
-shared renderer too.
-
-Run the CLI examples from [rust/examples/cli](../../../rust/examples/cli):
-
-```shell
-cargo run -p cli-basic
-cargo run -p cli-standalone
-```
-
-See the [CLI examples guide](../examples/cli/README.md) for the folder structure
-and validation commands.
-
-## Web applications
-
-The [roster example](../../../rust/examples/web/roster) contains
-[Actix Web](../../../rust/examples/web/roster/actix),
-[Axum](../../../rust/examples/web/roster/axum), and
-[Rocket](../../../rust/examples/web/roster/rocket) applications for managing
-companies and employees. They share configuration, SQLite data access, assets,
-and compiled HTML views, and use the local sbolt library.
-
-Run commands from [rust/examples/web](../../../rust/examples/web), the web workspace:
-
-```shell
-cargo run -p roster-axum
-cargo test --workspace
-```
-
-Use `roster-actix` or `roster-rocket` for the other frameworks. Run only one at a
-time: all three default to `127.0.0.1:3000`. Open `http://127.0.0.1:3000/`.
-The applications create and migrate `roster.db` in the current directory.
-Set `DATABASE_URL` or `BIND_ADDR` to override these defaults.
-
-The workspace Cargo configuration sets `ROSTER_ASSETS_DIR` to the shared assets
-directory for local runs. When running a built executable outside Cargo, set
-`ROSTER_ASSETS_DIR` explicitly or place an `assets` directory beside it.
-
-### Content negotiation
+## HTTP content negotiation
 
 `sbolt::resolve_kind(preferences)` selects a `Kind` from an HTTP `Accept` value.
 It is available without a feature flag:

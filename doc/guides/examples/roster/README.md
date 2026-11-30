@@ -69,32 +69,20 @@ $env:BIND_ADDR = '127.0.0.1:3100'
 cargo run -p "<package-name>"
 ```
 
-## How it works
-
-- Actix Web, Axum, and Rocket each handle their own routes, forms, validation,
-  and HTTP responses while reusing the same shared crates.
-- [Data](../../../../rust/examples/web/roster/shared/data) manages SQLite connections and queries with SQLx.
-- [Views](../../../../rust/examples/web/roster/shared/views) renders build-time-compiled Sbolt templates using
-  typed models, a shared layout, and sidebar navigation. HTML values are escaped
-  automatically.
-- [Configuration](../../../../rust/examples/web/roster/shared/config) reads environment variables and validates
-  the asset directory.
-- [Assets](../../../../rust/examples/web/roster/shared/assets) contains shared images, CSS, and JavaScript.
-  Asset changes do not require rebuilding.
-
 ## Project structure
 
 The applications belong to the [web workspace](../../../../rust/examples/web/Cargo.toml),
-separate from the [CLI examples](../cli/README.md):
+separate from the [CLI examples](../cli/README.md). Each framework handles its
+own routes, forms, validation, and responses while reusing shared components:
 
 - [actix](../../../../rust/examples/web/roster/actix),
   [axum](../../../../rust/examples/web/roster/axum),
   [rocket](../../../../rust/examples/web/roster/rocket):
   each contains an application in `src/app` and integration tests in `src/app_tests/it`.
-- [shared/config](../../../../rust/examples/web/roster/shared/config): startup configuration.
-- [shared/data](../../../../rust/examples/web/roster/shared/data): database access, schema, and sample data.
-- [shared/views](../../../../rust/examples/web/roster/shared/views): view models and Sbolt templates.
-- [shared/assets](../../../../rust/examples/web/roster/shared/assets): images, CSS, and JavaScript.
+- [shared/config](../../../../rust/examples/web/roster/shared/config): environment settings and asset-directory validation.
+- [shared/data](../../../../rust/examples/web/roster/shared/data): SQLx database access, migrations, and sample data.
+- [shared/views](../../../../rust/examples/web/roster/shared/views): typed models and compiled templates with a shared layout, sidebar, and automatic HTML escaping.
+- [shared/assets](../../../../rust/examples/web/roster/shared/assets): images, CSS, and JavaScript; changes do not require rebuilding.
 
 Build output goes to `target/examples/web` at the repository root.
 

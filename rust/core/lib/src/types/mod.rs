@@ -1,5 +1,4 @@
 mod context;
-mod data_store;
 mod functions;
 mod macros;
 mod output;
@@ -8,7 +7,6 @@ mod value;
 mod writer;
 
 pub use context::*;
-pub use data_store::*;
 pub use functions::*;
 pub use output::*;
 pub use template::Template;

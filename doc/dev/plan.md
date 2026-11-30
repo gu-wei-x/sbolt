@@ -1,8 +1,7 @@
 # Development Plan and Feature History
 
-Roadmap and implementation history for template parsing, code generation,
-the public interface, examples, and documentation. Planned features appear under TODOs; completed features
-include behavior summaries, implementation commits, and commit dates.
+Roadmap and implementation history. Completed entries link to usage details
+and implementation commits.
 
 ## Areas
 
@@ -46,10 +45,10 @@ All dates are Git committer dates.
 
 | Area | Feature | Behavior | Commits | Dates |
 | --- | --- | --- | --- | --- |
-| `CodeGen` | Optional-value interpolation | HTML/text expressions render `Some` values using specialized writes or streaming `Display`, including borrowed options; `None` emits nothing. JSON options retain normal serialization (`None` becomes `null`). | Uncommitted | - |
-| `CodeGen` | HTML expression escaping | Default streaming HTML autoescaping with explicit `sbolt::utils::raw(...)` output; preserve rendered child/section markup. See [output safety](../guides/user/syntax.md#output-safety) for context limits and migration. | [1b34c25](https://github.com/gu-wei-x/sbolt/commit/1b34c252d58efe7ac106b10430e7e87555047af5) - default HTML escaping and automatic JSON serialization | 2026-11-23 |
-| `CodeGen` | JSON serialization | JSON expressions automatically stream `serde::Serialize` values, including shared models, with script-data escapes. `sbolt::utils::json` remains available for HTML; `sbolt::utils::raw_json` validates pre-serialized values. No feature flag is required. | [1b34c25](https://github.com/gu-wei-x/sbolt/commit/1b34c252d58efe7ac106b10430e7e87555047af5) - default HTML escaping and automatic JSON serialization | 2026-11-23 |
-| `Parse` | Inline custom views | `@view(name, context[, kind])` renders a child inline with an explicit context, an inherited or overridden kind, the child's layout, and propagated errors. See [custom views](../guides/user/syntax.md#custom-views). | [c209bfd](https://github.com/gu-wei-x/sbolt/commit/c209bfd75031d8c3fe676ffc79e346018657b7f8) - inline custom views and optional kind override | 2026-11-19 |
+| `CodeGen` | Optional-value interpolation | Render `Some` contents or omit `None` in HTML/text. See [interpolation](../guides/user/syntax.md#specialized-interpolation). | Uncommitted | - |
+| `CodeGen` | HTML expression escaping | Autoescape expressions; allow explicit trusted markup. See [output safety](../guides/user/syntax.md#output-safety). | [1b34c25](https://github.com/gu-wei-x/sbolt/commit/1b34c252d58efe7ac106b10430e7e87555047af5) - default HTML escaping and automatic JSON serialization | 2026-11-23 |
+| `CodeGen` | JSON serialization | Stream serialized expressions and support validated fragments. See [JSON templates](../guides/user/syntax.md#json-templates). | [1b34c25](https://github.com/gu-wei-x/sbolt/commit/1b34c252d58efe7ac106b10430e7e87555047af5) - default HTML escaping and automatic JSON serialization | 2026-11-23 |
+| `Parse` | Inline custom views | Render children with explicit contexts and optional kind overrides. See [custom views](../guides/user/syntax.md#custom-views). | [c209bfd](https://github.com/gu-wei-x/sbolt/commit/c209bfd75031d8c3fe676ffc79e346018657b7f8) - inline custom views and optional kind override | 2026-11-19 |
 | `CodeGen` | Static-write merging | Merge adjacent static HTML/JSON writes. | [abb16af](https://github.com/gu-wei-x/sbolt/commit/abb16afa694e47c166e9860df52fd9f75d058cb2) - JSON optimization integration<br>[b38ef88](https://github.com/gu-wei-x/sbolt/commit/b38ef8844b93a9a498033bf2c68fe2ea356696a7) - context-aware static runs | 2026-11-18<br>2026-11-17 |
 | `CodeGen` | Static JSON validation and compaction | Apply to fully static standalone JSON when optimization is enabled. | [abb16af](https://github.com/gu-wei-x/sbolt/commit/abb16afa694e47c166e9860df52fd9f75d058cb2) - JSON validation, compaction, and source diagnostics | 2026-11-18 |
 | `CodeGen` | Kind-aware templates and layouts | Support same-name HTML, JSON, and text templates with matching-kind layouts. | [f89e2c3](https://github.com/gu-wei-x/sbolt/commit/f89e2c3b9b0a9e0921cceac8c4156fec88098ca8) - kind-indexed registry and layout lookup | 2026-11-18 |

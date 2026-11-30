@@ -396,11 +396,6 @@ parent-context fallback.
   to the caller. There is no layout-style parent-directory search.
 - **Kind:** the child uses the caller's HTML, JSON, or text kind unless the
   third argument overrides it. There is no fallback to another kind.
-- **Context:** only the supplied context is used. A fresh `context!(...)` does
-  not inherit parent data or sections, and sections created by the child remain
-  in that child context. Explicitly passing the parent's `context` instead shares
-  its data and sections, including any section changes made by the child or its
-  layout.
 - **Layouts:** the child template's declared layout is applied using the selected
   child kind, just as when rendering the child directly. An override does not
   change the parent's kind or layout.

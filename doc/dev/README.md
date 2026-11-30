@@ -1,104 +1,45 @@
-# Dev
+# Development
 
-Prerequisites: 
-* OS --- Windows/Linux/macOS
-* IDE --- [Visual Studio Code](https://code.visualstudio.com)
+Use stable Rust installed through [rustup](https://rustup.rs/) on Windows,
+Linux, or macOS.
 
-## 1. Install `rust` toolchain
+## Build and test
 
-Use `rustup` to install the latest stable of `rust`. Install `rustup` by following the instructions on [rustup](https://rustup.rs/).
-Once `rustup` is installed, ensure the latest toolchain is installed by running the command:
-```sh
-rustup default stable
-```
+Run the following commands from each workspace directory:
 
-## 2. Build and run test
-
-### lib: `cd` to directory [rust/core](../../rust/core)
-* build 
-```shell
-cargo build
-```
-
-* test
-```shell
-cargo test
-```
-
-Core build output goes to `target/core` at the repository root.
-
-* benchmark: `cd` to directory [rust/core/lib_benchmark](../../rust/core/lib_benchmark)
-```shell
-cargo bench
-```
-
-### CLI examples: `cd` to directory [rust/examples/cli](../../rust/examples/cli)
-* build 
-```shell
-cargo build
-```
-
-* run either CLI example:
-```shell
-cargo run -p cli-basic
-cargo run -p cli-standalone
-```
-
-### Web examples: `cd` to directory [rust/examples/web](../../rust/examples/web)
-
-Roster's Actix Web, Axum, and Rocket applications share the web workspace.
-Build and test them together:
+| Workspace | Directory | Build output, relative to repository root |
+| --- | --- | --- |
+| Core library, integrations, and benchmarks | [rust/core](../../rust/core) | `target/core` |
+| CLI examples | [rust/examples/cli](../../rust/examples/cli) | `target/examples/cli` |
+| Web examples | [rust/examples/web](../../rust/examples/web) | `target/examples/web` |
 
 ```shell
 cargo build --workspace
 cargo test --workspace
-cargo run -p roster-rocket
 ```
 
-Use `roster-actix` or `roster-axum` for the other frameworks. All three default
-to `http://127.0.0.1:3000/`, so run only one at a time.
+Add `--release` to check optimized builds. Run Cargo from the corresponding
+workspace directory so it loads that workspace's configuration.
 
-CLI and web builds go to `target/examples/cli` and `target/examples/web`,
-respectively, at the repository root. Run Cargo from the corresponding workspace
-directory so it loads that workspace's Cargo configuration.
+The [app-bundle tool](../../rust/tools/app-bundle) is a separate package.
+Run `cargo build` and `cargo test` from its directory.
 
-### Bundle tool
+For running applications, see the [CLI](../guides/examples/cli/README.md) and
+[Roster](../guides/examples/roster/README.md) guides. Packaging instructions are
+in [Roster deployment](../guides/examples/roster/README.md#deployment).
 
-The [app-bundle tool](../../rust/tools/app-bundle) is a standalone package,
-separate from the [core workspace](../../rust/core/Cargo.toml).
-From `rust/examples/web`, use the
-`cargo bundle` alias to package a web example and its assets:
+## Workflow
 
-```shell
-cargo bundle --package roster-axum --profile release
-```
+1. Establish [benchmark](./benchmark.md) and [coverage](./coverage.md) baselines.
+2. Make changes and add focused tests.
+3. Rerun tests and measurements; investigate performance or coverage regressions.
 
-The tool has no Cargo configuration of its own. The web alias runs from
-`rust/examples/web`, so it uses the web configuration and builds the tool into
-`target/examples/web`.
+Use `cargo build -vv` for verbose build output and
+`cargo test <filter> -- --nocapture` to see test output.
 
-See the [Roster deployment guide](../guides/examples/roster/README.md#deployment).
+## Reference
 
-### clean core build artifacts: `cd` to directory [rust/core](../../rust/core) and run:
-
-```shell
-cargo clean
-```
-
-## 3. Workflow
-
-* run [rust/core/lib_benchmark](../../rust/core/lib_benchmark) and [code coverage](./coverage.md)
-* add features and tests
-* run [rust/core/lib_benchmark](../../rust/core/lib_benchmark) and [code coverage](./coverage.md)
-* don't downgrade the perf and code coverage
-
-## 4. Useful commands
-
-* verbose: `cargo build -vv`
-* show test output: `cargo test [test_name|*] -- --nocapture`
-
-## 5. links
-* [Development plan](./plan.md)
-* [Benchmarks](./benchmark.md)
-* [Template compilation](./template-compilation.md)
-* [Rust Documentation](https://doc.rust-lang.org/stable)
+- [Development plan](./plan.md)
+- [Template compilation](./template-compilation.md)
+- [Optimization](./optimization.md)
+- [Rust documentation](https://doc.rust-lang.org/stable)
